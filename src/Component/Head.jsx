@@ -1,18 +1,33 @@
 import React, { useState } from "react";
 
-
-export const Head = (props) => {
-  let { allTask, setAllTask, setEditText, editText, setEditIndex, editIndex, setFilter } = props;
-  
+export const Head = ({
+  allTask,
+  setAllTask,
+  editText,
+  setEditText,
+  editIndex,
+  setEditIndex,
+  setFilter
+}) => {
   const [current, setCurrent] = useState("");
-
 
   const onHandleChange = (e) => {
     setCurrent(e.target.value);
   };
 
-  const onHandleSubmit = (e) => {
-    setAllTask([...allTask, { text: current, status: false}]);
+  const onHandleSubmit = () => {
+    if (!current.trim()) return;
+
+    setAllTask([
+      ...allTask,
+      {
+        id: Date.now(),
+        text: current,
+        status: false,
+        deleted: false
+      }
+    ]);
+
     setCurrent("");
   };
 
@@ -21,38 +36,31 @@ export const Head = (props) => {
   };
 
   const onEditSave = () => {
-    const updatedTasks = allTask.map((task, index) =>
-      index === editIndex ? { ...task, text: editText } : task
-    );
-    setAllTask(updatedTasks);
+    setAllTask(allTask.map(task =>
+      task.id === editIndex
+        ? { ...task, text: editText, status: false } // Status false can check and uncheck
+        : task
+    ));
+
     setEditText("");
     setEditIndex(null);
   };
-const all = () => {
-  setFilter("all")
-}
-const completed = () =>{
-  setFilter("completed")
-}
 
-const trash = () => {
-  setFilter("trash")
-}
   return (
     <>
       <div className="mainHeading">
         <h1>ToDo List</h1>
       </div>
+
       <div className="subHeading">
-        <br />
         <h2>Plan It. Do It. Done. 🎯</h2>
       </div>
-
+      <button className="all-btn" onClick={() => setFilter("all")}>All Tasks</button> 
       <div className="task-btn">
         
-        <button onClick={all}>All</button>
-        <button onClick={completed}>Completed</button>
-        <button onClick={trash}>Trash</button>
+        <button onClick={() => setFilter("completed")}>Completed</button>
+        <button onClick={() => setFilter("not_completed")}>Not completed</button>
+        <button onClick={() => setFilter("trash")}>Trash</button>
       </div>
 
       <div className="input">
@@ -76,7 +84,6 @@ const trash = () => {
           <i onClick={onEditSave} className="fas fa-save"></i>
         </div>
       )}
-
     </>
   );
 };

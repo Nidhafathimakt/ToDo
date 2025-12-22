@@ -1,70 +1,75 @@
 import React from "react";
-export const Todo = (props) => {
-  let { allTask, setAllTask, setEditText, editText, setEditIndex, editIndex, filter } = props;
 
-  const onHandleRemove = (index) => {
-  const updated = [...allTask];
-  updated[index].deleted = true; 
-  setAllTask(updated);
-};
+export const Todo = ({
+  allTask,
+  setAllTask,
+  setEditText,
+  setEditIndex,
+  filter
+}) => {
 
-  const onHandleLine = (index) => {
-    const res = [...allTask];
-    res[index].status = !res[index].status;
-    setAllTask(res);
+  const onHandleRemove = (id) => {
+    setAllTask(allTask.map(task =>
+      task.id === id ? { ...task, deleted: true } : task
+    ));
   };
 
-  const onEdit = (index) => {
-    const temp = allTask[index];
-    setEditText(temp.text);
-    setEditIndex(index);
+  const onHandleLine = (id) => {
+    setAllTask(allTask.map(task =>
+      task.id === id ? { ...task, status: !task.status } : task
+    ));
   };
 
-  const filteredTaks = allTask.filter((task) => {
-    if(filter === "completed") return task.status && !task.deleted
-    if(filter === "trash") return task.deleted
+  const onEdit = (task) => {
+    if (task.status || task.deleted) return;
+    setEditText(task.text);
+    setEditIndex(task.id);
+  };
+
+  const filteredTasks = allTask.filter(task => {
+    if (filter === "completed") return task.status && !task.deleted;
+    if (filter === "trash") return task.deleted;
+    if(filter === "not_completed") return !task.status && !task.deleted;
     return !task.deleted
-  })  
+  });
 
   return (
-    
-    <>
-      <div className="todos">
-        
-       {filteredTaks.map((data, index) => {
-          return (
-            <div className="todo">
-              <div className="left">
-                
-                <input
-                  type="checkbox"
-                  checked={data.status}
-                  onChange={() => onHandleLine(index)}
-                />
+    <div className="todos">
+      {filteredTasks.map(task => (
+        <div className="todo" key={task.id}>
+          <div className="left">
+            <input
+              type="checkbox"
+              checked={task.status}
+              disabled={task.deleted}
+              onChange={() => onHandleLine(task.id)}
+            />
 
-                <p
-                  key={index}
-                  style={{
-                    textDecoration: data.status ? "line-through" : "none",
-                    color: data.status ? "grey" : "black",
-                  }}
-                >
-                  {data.text}
-                </p>
-              </div>
+            <p
+              style={{
+                textDecoration: task.status ? "line-through" : "none",
+                color: task.status ? "grey" : "black"
+              }}
+            >
+              {task.text}
+            </p>
+          </div>
 
-              <div className="right">
-                <i onClick={() => onEdit(index)} class="far fa-edit"></i>
-                <i
-                  onClick={() => onHandleRemove(index)}
-                  className="fas fa-times"
-                ></i>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-     
-    </>
+          <div className="right">
+            {!task.status && !task.deleted && (
+              <i
+                onClick={() => onEdit(task)}
+                className="far fa-edit"
+              ></i>
+            )}
+
+            <i
+              onClick={() => onHandleRemove(task.id)}
+              className="fas fa-times"
+            ></i>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 };
